@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monito / Monita — Holiday Slot Machine Picker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Fredoka:wght@500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #071e16;
+      --bg-secondary: #134635;
+      --machine-casing: #8b1320;
+      --machine-casing-dark: #4a0710;
+      --accent-primary: #eab308;
+      --accent-secondary: #fef08a;
+      --card-surface: #0e3528;
+      --text-main: #f8fafc;
+      --text-muted: #a7f3d0;
+      --font-display: 'Cinzel Decorative', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --radius-base: 24px;
+      --radius-sm: 14px;
+      --bg-image: none;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      background-image:
+        var(--bg-image),
+        radial-gradient(circle at 50% 0%, var(--bg-secondary) 0%, var(--bg-primary) 72%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-holiday {
+      font-family: var(--font-display);
+    }
+
+    /* Dynamic Corner Radius Utilities */
+    .theme-card {
+      border-radius: var(--radius-base);
+      background-color: color-mix(in srgb, var(--card-surface) 82%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    }
+
+    .theme-input {
+      border-radius: var(--radius-sm);
+      background-color: color-mix(in srgb, var(--bg-primary) 75%, var(--card-surface));
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 38%, transparent);
+      color: var(--text-main);
+    }
+
+    .theme-btn-sm {
+      border-radius: var(--radius-sm);
+    }
+
+    /* Avatar Frame Shapes */
+    .avatar-circle { border-radius: 9999px; }
+    .avatar-rounded { border-radius: 16px; }
+    .avatar-hexagon {
+      border-radius: 0;
+      clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
+    }
+
+    /* Subtle Falling Snowflakes & Atmospheric Particles */
+    .snowflake {
+      position: fixed;
+      top: -24px;
+      color: rgba(255, 255, 255, 0.38);
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% { transform: translateY(-24px) translateX(0) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); }
+    }
+
+    .bokeh-orb {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      filter: blur(8px);
+      animation: bokehFloat ease-in-out infinite alternate;
+    }
+
+    @keyframes bokehFloat {
+      0% { transform: translateY(0) scale(0.9); opacity: 0.18; }
+      100% { transform: translateY(-28px) scale(1.18); opacity: 0.45; }
+    }
+
+    .polka-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image: radial-gradient(color-mix(in srgb, var(--accent-primary) 24%, transparent) 2px, transparent 2px);
+      background-size: 28px 28px;
+    }
+
+    /* Slot Machine Cabinet Styling & Finishes */
+    .slot-cabinet {
+      border-radius: calc(var(--radius-base) + 6px);
+      border: 4px solid var(--accent-primary);
+      transition: all 0.35s ease;
+    }
+
+    .finish-glossy {
+      background: linear-gradient(145deg, var(--machine-casing) 0%, color-mix(in srgb, var(--machine-casing) 52%, #000000) 100%);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.78),
+        inset 0 2px 14px rgba(255, 255, 255, 0.32),
+        0 0 36px color-mix(in srgb, var(--accent-primary) 24%, transparent);
+    }
+
+    .finish-matte {
+      background: var(--machine-casing);
+      box-shadow: 0 22px 42px -10px rgba(0, 0, 0, 0.75);
+    }
+
+    .finish-glass {
+      background: color-mix(in srgb, var(--machine-casing) 52%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 16px rgba(255, 255, 255, 0.35);
+    }
+
+    .finish-wood {
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 4px, transparent 4px, transparent 14px),
+        linear-gradient(160deg, var(--machine-casing) 0%, color-mix(in srgb, var(--machine-casing) 45%, #1c1008) 100%);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.82),
+        inset 0 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .gold-rim {
+      border-radius: calc(var(--radius-base) - 4px);
+      background: linear-gradient(180deg, var(--accent-secondary) 0%, var(--accent-primary) 55%, color-mix(in srgb, var(--accent-primary) 55%, #000) 100%);
+    }
+
+    .reel-window {
+      border-radius: calc(var(--radius-base) - 8px);
+      background: linear-gradient(180deg, #1a1a1a 0%, #ffffff 18%, #ffffff 82%, #1a1a1a 100%);
+      box-shadow: inset 0 14px 22px rgba(0, 0, 0, 0.65), inset 0 -14px 22px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Center Selection Payline */
+    .payline-marker {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 152px;
+      transform: translateY(-50%);
+      border-top: 3px solid var(--machine-casing);
+      border-bottom: 3px solid var(--machine-casing);
+      background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+      pointer-events: none;
+      z-index: 15;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    }
+
+    .payline-arrow-left,
+    .payline-arrow-right {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      z-index: 20;
+    }
+    .payline-arrow-left {
+      left: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-left: 16px solid var(--machine-casing);
+    }
+    .payline-arrow-right {
+      right: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-right: 16px solid var(--machine-casing);
+    }
+
+    /* Slot Lever Animation */
+    .lever-arm {
+      transform-origin: bottom center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lever-pulled {
+      transform: rotateX(62deg) scaleY(0.78);
+    }
+
+    /* Marquee Bulbs */
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--accent-secondary);
+      box-shadow: 0 0 8px var(--accent-primary);
+      animation: bulbPulse 1.4s infinite alternate;
+    }
+    .bulb:nth-child(even) {
+      animation-delay: 0.7s;
+    }
+    @keyframes bulbPulse {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Spin Button Press Effect */
+    .spin-btn {
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, var(--accent-secondary) 0%, var(--accent-primary) 55%, color-mix(in srgb, var(--accent-primary) 62%, #000) 100%);
+      box-shadow: 0 6px 0 color-mix(in srgb, var(--accent-primary) 42%, #000), 0 12px 24px rgba(0, 0, 0, 0.5);
+      transition: all 0.12s ease;
+    }
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-primary) 42%, #000), 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+    .spin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .accent-pill-btn {
+      background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%);
+      color: #091510;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--accent-primary) 80%, transparent);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-emerald-950">
+
+  <!-- Ambient Atmosphere Container (Snow, Bokeh, Polka, etc.) -->
+  <div id="atmosphere-container" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div class="bg-slate-950/95 border border-amber-400/60 text-amber-100 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+      <span id="toast-icon" class="text-xl">🎄</span>
+      <span id="toast-message" class="text-sm font-medium">Link copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Header & Room Controls -->
+    <header class="flex flex-col lg:flex-row items-center justify-between gap-4 pb-6 border-b border-white/15">
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <!-- Custom Logo / Emblem Display -->
+        <div id="header-emblem-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black/30 border-2 flex items-center justify-center shadow-xl shrink-0 overflow-hidden" style="border-color: var(--accent-primary);">
+          <span id="header-emblem-emoji" class="text-4xl sm:text-5xl select-none">🎄</span>
+          <img id="header-emblem-img" src="" alt="Event Logo" class="w-full h-full object-cover hidden" />
+        </div>
+
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wider uppercase mb-2" style="color: var(--accent-secondary);">
+            <span id="header-badge-display">✨ Secret Santa &amp; Monito-Monita</span>
+            <span id="sync-badge" class="inline-flex items-center gap-1 text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync
+            </span>
+          </div>
+          <h1 id="event-title-display" class="font-holiday text-2xl sm:text-4xl font-black drop-shadow" style="color: var(--accent-secondary);">
+            Christmas Exchange Gift
+          </h1>
+          <p id="event-subtitle-display" class="text-xs sm:text-sm mt-1 opacity-85">
+            Spin the slot machine to draw your secret recipient—they are automatically removed for the next person!
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="mute-btn" type="button" title="Toggle Sound" class="p-3 theme-btn-sm bg-black/35 hover:bg-black/50 border border-white/20 transition flex items-center gap-1.5 text-xs sm:text-sm font-medium">
+          <span id="mute-icon">🔊</span>
+          <span class="hidden xl:inline" id="mute-label">Sound</span>
+        </button>
+
+        <button id="open-customize-btn" type="button" class="px-3.5 py-3 theme-btn-sm bg-black/40 hover:bg-black/60 border border-amber-400/50 text-amber-200 transition flex items-center gap-2 text-xs sm:text-sm font-bold shadow-lg">
+          <span>🎨</span>
+          <span>Customize Design &amp; Texts</span>
+        </button>
+
+        <button id="open-setup-btn" type="button" class="px-3.5 py-3 theme-btn-sm bg-black/35 hover:bg-black/50 border border-white/25 transition flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-lg">
+          <span>🎁</span>
+          <span>Roster (<span id="total-count-badge">0</span>)</span>
+        </button>
+
+        <button id="copy-link-header-btn" type="button" class="px-4 py-3 theme-btn-sm accent-pill-btn font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center gap-2 hover:brightness-110">
+          <span>🔗</span>
+          <span>Share Room</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid: Slot Machine (Left/Center) + Pool Status (Right) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-start">
+
+      <!-- Left Column: Interactive Slot Machine -->
+      <section class="lg:col-span-7 flex flex-col items-center">
+
+        <!-- Step 1: Who is Spinning Selector -->
+        <div class="w-full max-w-lg theme-card p-4 sm:p-5 mb-6 backdrop-blur-md shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <label for="spinner-select" id="step1-label-display" class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--accent-secondary);">
+              🎅 Step 1: Who is spinning right now?
+            </label>
+            <span class="text-[11px] opacity-75">1 spin per person 🔒</span>
+          </div>
+          <select id="spinner-select" class="w-full theme-input px-4 py-3 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 transition">
+            <option value="">— Select your name before spinning —</option>
+          </select>
+          <p id="step1-helper-text" class="text-xs opacity-75 mt-2">
+            Selecting your name ensures you won't draw yourself, and locks your turn after 1 spin!
+          </p>
+
+          <!-- Device-Locked "You Already Drew Your Match!" Card -->
+          <div id="device-locked-panel" class="hidden mt-4 p-4 rounded-2xl bg-black/45 border-2 space-y-3" style="border-color: var(--accent-primary);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10" style="color: var(--accent-secondary);">
+                🔒 Turn Completed (1/1 Spin Used)
+              </span>
+              <span id="locked-spinner-name" class="text-xs font-bold opacity-85 truncate"></span>
+            </div>
+            <p class="text-xs opacity-90">
+              You have already drawn your secret recipient on this device! Each participant gets strictly <strong>one spin</strong>.
+            </p>
+
+            <!-- Private Peek Confirmation & Reveal Box -->
+            <div id="peek-confirm-box" class="hidden p-3 rounded-xl bg-amber-950/70 border border-amber-400/50 space-y-2">
+              <p class="text-xs text-amber-100 font-medium">👀 Make sure nobody is looking over your shoulder!</p>
+              <div class="flex gap-2">
+                <button id="confirm-peek-yes" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs">
+                  Yes, Reveal Privately
+                </button>
+                <button id="confirm-peek-no" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div id="private-peek-result" class="hidden flex items-center gap-3 p-3 rounded-xl bg-black/50 border border-white/15">
+              <img id="peek-winner-photo" src="" alt="Your Match" class="w-14 h-14 object-cover border-2 avatar-rounded shrink-0" style="border-color: var(--accent-primary);" />
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] opacity-75">Your secret recipient is:</p>
+                <h4 id="peek-winner-name" class="text-base font-extrabold truncate">Name</h4>
+                <p id="peek-winner-wish" class="text-xs opacity-80 italic truncate"></p>
+              </div>
+              <button id="hide-peek-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold shrink-0">
+                Hide
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <button id="peek-match-btn" type="button" class="flex-1 py-2.5 px-3 theme-btn-sm bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <span>👁️</span>
+                <span>Peek at Your Match Again (Private)</span>
+              </button>
+              <button id="locked-copy-next-btn" type="button" class="flex-1 py-2.5 px-3 theme-btn-sm accent-pill-btn text-xs font-extrabold shadow transition flex items-center justify-center gap-1.5 hover:brightness-110">
+                <span>📲</span>
+                <span>Copy Link for Next Person</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Share & Rules Card -->
+        <div class="theme-card p-4 text-xs opacity-90 space-y-2">
+          <div class="font-bold flex items-center gap-1.5" style="color: var(--accent-secondary);">
+            <span>📜</span> Party Rules &amp; How It Works:
+          </div>
+          <p id="rules-note-display" class="text-xs font-semibold px-3 py-2 rounded-xl bg-black/25 border border-white/10" style="color: var(--accent-secondary);">
+            🎁 Gift Budget: ₱500 • Keep your draw a secret until the party!
+          </p>
+          <ol class="list-decimal list-inside space-y-1 opacity-85">
+            <li>Organizer adds everyone's name &amp; photo in <strong>Roster</strong>.</li>
+            <li>Select your own name in <strong>Step 1</strong> and spin the slot machine.</li>
+            <li>The person you land on is immediately removed from the pool.</li>
+            <li>Tap <strong>Copy Link for Next Person</strong> and paste it in your group chat!</li>
+          </ol>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WINNER REVEAL MODAL                                                   -->
+  <!-- ===================================================================== -->
+  <div id="winner-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="theme-card border-2 max-w-md w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden" style="border-color: var(--accent-primary); background-color: var(--bg-primary);">
+      <div class="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--accent-secondary);">
+        🎄 Official Holiday Draw 🎄
+      </div>
+
+      <h2 id="modal-reveal-headline" class="font-holiday text-2xl sm:text-3xl font-black mb-1" style="color: var(--accent-secondary);">
+        You got...
+      </h2>
+      <p id="modal-spinner-subtitle" class="text-xs sm:text-sm opacity-85 mb-5">
+        You will be preparing a gift for:
+      </p>
+
+      <!-- Winner Photo & Name -->
+      <div class="relative mx-auto w-32 h-32 sm:w-36 sm:h-36 mb-4">
+        <div class="absolute inset-0 rounded-3xl blur-md opacity-40 animate-pulse" style="background: var(--accent-primary);"></div>
+        <img id="modal-winner-photo" src="" alt="Winner" class="relative w-full h-full object-cover border-4 shadow-2xl avatar-rounded" style="border-color: var(--accent-primary);" />
+      </div>
+
+      <h3 id="modal-winner-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        Participant Name
+      </h3>
+      <p id="modal-winner-wish" class="text-sm opacity-90 italic mt-1.5 px-3">
+        "Wishlist hint"
+      </p>
+
+      <div id="modal-rules-note" class="mt-3 text-xs font-semibold px-3 py-2 rounded-xl bg-white/10 border border-white/15" style="color: var(--accent-secondary);">
+        🎁 Gift Budget: ₱500 • Keep it a secret!
+      </div>
+
+      <div class="mt-3 p-3 rounded-2xl bg-black/35 border border-white/15 text-xs opacity-85">
+        ✅ <strong id="modal-removed-name">Name</strong> has been removed from the pool so no one else can draw them.
+      </div>
+
+      <div class="mt-6 flex flex-col gap-2.5">
+        <button id="modal-copy-link-btn" type="button" class="w-full py-3.5 px-5 theme-btn-sm accent-pill-btn font-extrabold text-sm sm:text-base shadow-xl transition flex items-center justify-center gap-2 hover:brightness-110">
+          <span>📲</span>
+          <span id="modal-copy-btn-label">Copy Link for Next Person</span>
+        </button>
+        <button id="modal-close-btn" type="button" class="w-full py-2.5 px-4 theme-btn-sm bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+          Close &amp; Keep Secret
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOMIZE DESIGN & TEXTS STUDIO MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="customize-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-950 border-2 border-amber-400/70 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+
+      <!-- Header -->
+      <div class="px-5 py-4 bg-slate-900 border-b border-white/15 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+            <span>🎨</span> Customize Design &amp; Texts Studio
+          </h2>
+          <p class="text-xs text-slate-400">Live preview updates immediately — click Save &amp; Sync to share with everyone!</p>
+        </div>
+        <button id="close-customize-btn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Studio Navigation Tabs -->
+      <div class="flex border-b border-white/15 bg-slate-900/60 px-4 pt-2 gap-2 overflow-x-auto shrink-0">
+        <button type="button" data-tab="presets" class="custom-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-amber-400 text-amber-300 bg-white/5 whitespace-nowrap">
+          ✨ 1-Click Themes
+        </button>
+        <button type="button" data-tab="texts" class="custom-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+          ✏️ Edit All Texts
+        </button>
+        <button type="button" data-tab="colors" class="custom-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+          🎨 Colors &amp; Fonts
+        </button>
+        <button type="button" data-tab="styling" class="custom-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+          🎰 Machine, Logo &amp; Effects
+        </button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
+
+        <!-- TAB 1: 1-CLICK THEME PRESETS -->
+        <div id="tab-panel-presets" class="custom-tab-panel space-y-4">
+          <p class="text-xs text-slate-300">Pick a curated holiday or party aesthetic below, then fine-tune any color or label in the other tabs.</p>
+          <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- TAB 2: EDIT ALL TEXTS & LABELS -->
+        <div id="tab-panel-texts" class="custom-tab-panel hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Event / Party Title</label>
+              <input id="cust-title" type="text" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Top Badge / Pill Text</label>
+              <input id="cust-badge" type="text" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-amber-300 mb-1">Subtitle / Tagline</label>
+              <input id="cust-subtitle" type="text" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Slot Machine Top Marquee Banner</label>
+              <input id="cust-marquee" type="text" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Step 1 Selector Prompt</label>
+              <input id="cust-step1" type="text" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Spin Button Label</label>
+          <div class="mt-4 pt-3 border-t border-white/15">
+            <p class="text-xs opacity-90 mb-2.5">
+              <strong>Next Step:</strong> Send the updated link to the next person in your group chat. <em>Your pick stays secret!</em>
+            </p>
+            <div class="flex flex-col gap-2">
+              <button id="copy-next-btn" type="button" class="w-full py-3 px-4 theme-btn-sm accent-pill-btn font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 hover:brightness-110">
+                <span>📲</span>
+                <span id="copy-next-btn-label">Copy Link for Next Person</span>
+              </button>
+              <button id="copy-offline-state-btn" type="button" class="w-full py-2 px-3 theme-btn-sm bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <span>📦</span>
+                <span>Share State Link (Offline Fallback)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: COLORS & TYPOGRAPHY -->
+        <div id="tab-panel-colors" class="custom-tab-panel hidden space-y-5">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">Custom Palette Pickers</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+                <span class="text-xs font-semibold">Page Background</span>
+                <input id="cust-color-bg" type="color" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+                <span class="text-xs font-semibold">Glow / Gradient</span>
+                <input id="cust-color-bg2" type="color" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+                <span class="text-xs font-semibold">Slot Cabinet</span>
+                <input id="cust-color-casing" type="color" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+                <span class="text-xs font-semibold">Primary Accent</span>
+                <input id="cust-color-accent" type="color" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+                <span class="text-xs font-semibold">Highlight / Gold</span>
+                <input id="cust-color-accent2" type="color" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/15 cursor-pointer">
+          <!-- Remaining in Pool Grid -->
+          <div class="mb-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider opacity-85 mb-2.5 flex items-center justify-between">
+              <span>Still Available to Be Picked</span>
+              <span class="text-[11px] font-normal opacity-70">In the reel</span>
+            </h3>
+            <div id="remaining-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Already Picked List -->
+          <div class="pt-4 border-t border-white/15">
+            <h3 class="text-xs font-bold uppercase tracking-wider opacity-85 mb-2.5 flex items-center justify-between">
+              <span>Already Picked (Removed)</span>
+              <span class="text-[11px] font-normal opacity-70">Safe from duplicates</span>
+            </h3>
+            <div id="picked-list" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MACHINE, LOGO & ATMOSPHERE -->
+        <div id="tab-panel-styling" class="custom-tab-panel hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Machine Casing Finish</label>
+              <select id="cust-finish" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white">
+                <option value="glossy">Glossy Metallic &amp; Gold Trim</option>
+                <option value="matte">Matte Velvet Finish</option>
+                <option value="glass">Frosted Translucent Glass</option>
+                <option value="wood">Vintage Arcade Wood Grain</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Corner Roundness</label>
+              <select id="cust-radius" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white">
+                <option value="sharp">Crisp &amp; Sharp (8px)</option>
+                <option value="balanced">Balanced Modern (18px)</option>
+                <option value="rounded">Festive Plush (26px)</option>
+                <option value="pill">Extra Soft Pill (36px)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Participant Photo Frame</label>
+              <select id="cust-avatar-shape" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white">
+                <option value="rounded">Rounded Square</option>
+                <option value="circle">Classic Circle</option>
+                <option value="hexagon">Holiday Ornament Hexagon</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Background Atmosphere</label>
+              <select id="cust-atmosphere" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white">
+                <option value="snow">Falling Snowflakes ❄️</option>
+                <option value="bokeh">Twinkling Holiday Bokeh ✨</option>
+                <option value="polka">Festive Polka Dots</option>
+                <option value="none">Clean Minimal (No Particles)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Confetti Celebration Style</label>
+              <select id="cust-confetti" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white">
+                <option value="classic">Classic Holiday Multi-Color</option>
+                <option value="gold">Champagne Gold &amp; Silver Sparkle</option>
+                <option value="winter">Icy Winter Blues &amp; White</option>
+                <option value="neon">Cyber Neon Party</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1.5">Header Emoji Emblem</label>
+              <input id="cust-emblem-emoji" type="text" maxlength="4" placeholder="🎄" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Custom Logo Upload & Custom Wallpaper URL -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Upload Custom Group/Company Logo</label>
+              <div class="flex items-center gap-2">
+                <input id="cust-logo-file" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
+                <button id="clear-logo-btn" type="button" class="px-2.5 py-2 rounded-xl bg-red-950 text-red-200 text-xs font-bold shrink-0">Clear</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">Custom Background Image URL (Optional)</label>
+              <input id="cust-bg-url" type="url" placeholder="https://example.com/holiday-bg.jpg" class="w-full rounded-xl bg-slate-900 border border-white/20 px-3.5 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <!-- Export / Import JSON -->
+          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="export-theme-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-white/15">
+                📋 Copy Theme JSON
+              </button>
+              <button id="import-theme-toggle-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-white/15">
+                📥 Paste Theme JSON
+              </button>
+            </div>
+            <button id="reset-theme-default-btn" type="button" class="px-3 py-2 rounded-xl bg-red-950/90 hover:bg-red-900 text-amber-200 text-xs font-semibold border border-red-500/40">
+              ↺ Reset to Classic Default
+            </button>
+          </div>
+
+          <div id="import-json-box" class="hidden space-y-2">
+            <textarea id="import-json-textarea" rows="3" placeholder="Paste exported theme JSON here..." class="w-full rounded-xl bg-slate-900 border border-amber-400/40 p-3 text-xs font-mono text-amber-100"></textarea>
+            <button id="apply-import-json-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">
+              Apply Imported Theme
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Save Bar -->
+      <div class="px-5 py-4 bg-slate-900 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-slate-400">All customizations sync to the shared link when saved.</span>
+        <div class="flex items-center gap-2.5">
+          <button id="cancel-customize-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-semibold">
+            Cancel
+          </button>
+          <button id="save-customize-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
+            💾 Save &amp; Sync Design
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ORGANIZER ROSTER & SETTINGS MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="setup-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-slate-950 border-2 border-amber-400/60 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 border-b border-amber-400/30 flex items-center justify-between">
+        <div>
+          <h2 class="font-holiday text-xl font-bold text-amber-300">Manage Gift Exchange Roster</h2>
+          <p class="text-xs text-slate-300">Add participants with photos or create a fresh room.</p>
+        </div>
+        <button id="close-setup-btn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 transition text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+
+        <!-- Room Switcher -->
+        <div class="bg-black/35 p-4 rounded-2xl border border-amber-400/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-amber-300 uppercase">Active Room Code &amp; Backup Share</label>
+            <button id="modal-offline-share-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 font-semibold">
+              📦 Share State Link (Offline Fallback)
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input id="room-code-display" type="text" readonly class="w-full rounded-xl bg-black/50 border border-amber-400/20 px-3 py-2 text-sm font-mono text-amber-200" />
+            <button id="new-room-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-amber-400/30 text-amber-200 font-semibold text-xs shrink-0">
+              + Create New Room
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Participant Form -->
+        <form id="add-participant-form" class="bg-slate-900/90 p-4 rounded-2xl border border-amber-400/25 space-y-3">
+          <h3 class="text-sm font-bold text-amber-200 flex items-center gap-2">
+            <span>➕</span> Add Participant
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Full Name / Nickname *</label>
+              <input id="participant-name-input" type="text" required placeholder="e.g., Maria Clara" class="w-full rounded-xl bg-slate-950 border border-amber-400/30 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Wishlist Hint (Optional)</label>
+              <input id="participant-wish-input" type="text" placeholder="e.g., Scented candles, coffee mug" class="w-full rounded-xl bg-slate-950 border border-amber-400/30 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Upload Photo (Auto-compressed)</label>
+              <input id="participant-file-input" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Or Paste Image URL</label>
+              <input id="participant-url-input" type="url" placeholder="https://..." class="w-full rounded-xl bg-slate-950 border border-amber-400/30 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center gap-2.5">
+              <img id="photo-preview-thumb" src="" alt="Preview" class="w-10 h-10 rounded-xl object-cover border border-amber-400/50 hidden" />
+              <span id="photo-status-text" class="text-xs text-slate-400">No photo selected (monogram avatar generated)</span>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+              Add to Exchange
+            </button>
+          </div>
+        </form>
+
+        <!-- Current Roster List -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-sm font-bold text-amber-200">Participants (<span id="modal-roster-count">0</span>)</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="organizer-mode-toggle" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-semibold transition">
+                🔓 Organizer Unlock Controls: OFF
+              </button>
+              <button id="load-sample-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/15 transition">
+                Load Demo Group
+              </button>
+              <button id="reset-draw-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-red-900/80 hover:bg-red-800 text-amber-200 border border-red-500/40 transition">
+                Reset All Draws
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Confirmation Banner for Reset -->
+          <div id="reset-confirm-box" class="hidden mb-3 p-3 rounded-xl bg-red-950 border border-red-400/60 flex items-center justify-between gap-3">
+            <span class="text-xs text-amber-100">Put everyone back into the unpicked pool &amp; unlock all spins?</span>
+            <div class="flex gap-2 shrink-0">
+              <button id="confirm-reset-yes" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Yes, Reset</button>
+              <button id="confirm-reset-no" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs">Cancel</button>
+            </div>
+          </div>
+
+          <div id="modal-roster-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-black/40 border-t border-amber-400/20 flex items-center justify-between">
+        <span class="text-xs text-slate-400">Changes sync automatically to all shared links.</span>
+        <button id="done-setup-btn" type="button" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">
+          Done
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & FIREBASE REAL-TIME SYNC                           -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // SELF-HOSTING FIREBASE CONFIG (OPTIONAL FOR NETLIFY DROP / TIINY.HOST)
+    // If hosting this file on your own static site and live sync isn't active,
+    // paste your free Firebase Web App config object below (replace null):
+    // =========================================================================
+    const CUSTOM_FIREBASE_CONFIG = null;
+    /* Example:
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSy...",
+      authDomain: "your-project.firebaseapp.com",
+      projectId: "your-project",
+      storageBucket: "your-project.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:123456789:web:abcdef"
+    };
+    */
+
+    // -------------------------------------------------------------------------
+    // 1. DEFAULT CUSTOMIZATION CONFIG & 1-CLICK THEME PRESETS
+    // -------------------------------------------------------------------------
+    const DEFAULT_CUSTOMIZATION = {
+      title: "Christmas Exchange Gift",
+      badge: "✨ Secret Santa & Monito-Monita",
+      subtitle: "Spin the slot machine to draw your secret recipient—they are automatically removed for the next person!",
+      marquee: "★ Holiday Gift Jackpot ★",
+      step1Label: "🎅 Step 1: Who is spinning right now?",
+      spinBtnText: "Spin for My Monito / Monita",
+      revealHeadline: "You got...",
+      copyBtnText: "Copy Link for Next Person",
+      rulesNote: "🎁 Gift Budget: ₱500 • Keep your draw a secret until the party!",
+      colors: {
+        bgPrimary: "#071e16",
+        bgSecondary: "#134635",
+        machineCasing: "#8b1320",
+        accentPrimary: "#eab308",
+        accentSecondary: "#fef08a",
+        cardSurface: "#0e3528",
+        textMain: "#f8fafc"
+      },
+      fontStyle: "festive",
+      finish: "glossy",
+      radius: "rounded",
+      avatarShape: "rounded",
+      atmosphere: "snow",
+      confettiStyle: "classic",
+      emblemEmoji: "🎄",
+      logoDataUrl: "",
+      bgImageUrl: ""
+    };
+
+    const THEME_PRESETS = [
+      {
+        id: "classic-festive",
+        name: "Classic Festive Red & Gold",
+        desc: "Traditional evergreen, crimson cabinet & gold trim",
+        previewColors: ["#071e16", "#8b1320", "#eab308"],
+        patch: {
+          colors: {
+            bgPrimary: "#071e16",
+            bgSecondary: "#134635",
+            machineCasing: "#8b1320",
+            accentPrimary: "#eab308",
+            accentSecondary: "#fef08a",
+            cardSurface: "#0e3528",
+            textMain: "#f8fafc"
+          },
+          fontStyle: "festive",
+          finish: "glossy",
+          atmosphere: "snow",
+          confettiStyle: "classic",
+          emblemEmoji: "🎄"
+        }
+      },
+      {
+        id: "winter-wonderland",
+        name: "Winter Wonderland",
+        desc: "Icy midnight blue, frosted glass & silver sparkle",
+        previewColors: ["#0b192c", "#1e40af", "#7dd3fc"],
+        patch: {
+          colors: {
+            bgPrimary: "#081221",
+            bgSecondary: "#163560",
+            machineCasing: "#1d4ed8",
+            accentPrimary: "#38bdf8",
+            accentSecondary: "#e0f2fe",
+            cardSurface: "#0f2342",
+            textMain: "#f0f9ff"
+          },
+          fontStyle: "editorial",
+          finish: "glass",
+          atmosphere: "snow",
+          confettiStyle: "winter",
+          emblemEmoji: "❄️"
+        }
+      },
+      {
+        id: "midnight-velvet",
+        name: "Midnight Velvet & Gold",
+        desc: "Luxury obsidian matte & champagne gold accents",
+        previewColors: ["#09090b", "#18181b", "#d4af37"],
+        patch: {
+          colors: {
+            bgPrimary: "#09090b",
+            bgSecondary: "#27272a",
+            machineCasing: "#18181b",
+            accentPrimary: "#d4af37",
+            accentSecondary: "#fef3c7",
+            cardSurface: "#141417",
+            textMain: "#fafafa"
+          },
+          fontStyle: "editorial",
+          finish: "matte",
+          atmosphere: "bokeh",
+          confettiStyle: "gold",
+          emblemEmoji: "🥂"
+        }
+      },
+      {
+        id: "candy-cane-mint",
+        name: "Candy Cane & Mint",
+        desc: "Playful berry red, peppermint & pastel cream",
+        previewColors: ["#132a24", "#e11d48", "#34d399"],
+        patch: {
+          colors: {
+            bgPrimary: "#112923",
+            bgSecondary: "#1f4d42",
+            machineCasing: "#be123c",
+            accentPrimary: "#34d399",
+            accentSecondary: "#fbcfe8",
+            cardSurface: "#173830",
+            textMain: "#fff1f2"
+          },
+          fontStyle: "playful",
+          finish: "glossy",
+          atmosphere: "polka",
+          confettiStyle: "classic",
+          emblemEmoji: "🍬"
+        }
+      },
+      {
+        id: "cozy-gingerbread",
+        name: "Cozy Gingerbread & Pine",
+        desc: "Warm roasted caramel, wood grain & toasted cream",
+        previewColors: ["#1f130c", "#78350f", "#f59e0b"],
+        patch: {
+          colors: {
+            bgPrimary: "#1c110a",
+            bgSecondary: "#3f2617",
+            machineCasing: "#78350f",
+            accentPrimary: "#f59e0b",
+            accentSecondary: "#fde68a",
+            cardSurface: "#2b1a10",
+            textMain: "#fffbeb"
+          },
+          fontStyle: "classic",
+          finish: "wood",
+          atmosphere: "bokeh",
+          confettiStyle: "gold",
+          emblemEmoji: "🍪"
+        }
+      },
+      {
+        id: "retro-neon-arcade",
+        name: "Retro Neon Arcade",
+        desc: "Cyber magenta, electric cyan & arcade night",
+        previewColors: ["#0f0722", "#a21caf", "#22d3ee"],
+        patch: {
+          colors: {
+            bgPrimary: "#0d061f",
+            bgSecondary: "#24104f",
+            machineCasing: "#86198f",
+            accentPrimary: "#22d3ee",
+            accentSecondary: "#f0abfc",
+            cardSurface: "#180c36",
+            textMain: "#fdf4ff"
+          },
+          fontStyle: "arcade",
+          finish: "glossy",
+          atmosphere: "polka",
+          confettiStyle: "neon",
+          emblemEmoji: "🕹️"
+        }
+      }
+    ];
+
+    const FONT_MAP = {
+      festive: { display: "'Cinzel Decorative', serif", body: "'Plus Jakarta Sans', sans-serif" },
+      editorial: { display: "'Playfair Display', serif", body: "'Plus Jakarta Sans', sans-serif" },
+      playful: { display: "'Fredoka', sans-serif", body: "'Fredoka', sans-serif" },
+      modern: { display: "'Plus Jakarta Sans', sans-serif", body: "'Plus Jakarta Sans', sans-serif" },
+      arcade: { display: "'Space Grotesk', sans-serif", body: "'Space Grotesk', sans-serif" },
+      classic: { display: "'Lora', serif", body: "'Lora', serif" }
+    };
+
+    const RADIUS_MAP = {
+      sharp: { base: "8px", sm: "6px" },
+      balanced: { base: "18px", sm: "12px" },
+      rounded: { base: "26px", sm: "16px" },
+      pill: { base: "36px", sm: "24px" }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. GLOBAL STATE & ROOM INITIALIZATION
+    // -------------------------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-slot-exchange';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useLocalFallback = false;
+    let unsubscribeRoom = null;
+
+    function getOrCreateRoomId() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let room = urlParams.get('room');
+      if (!room && window.location.hash.includes('room=')) {
+        room = new URLSearchParams(window.location.hash.replace('#', '?')).get('room');
+      }
+      if (!room) {
+        room = 'xmas-' + Math.random().toString(36).substring(2, 8);
+        updateUrlRoomParam(room);
+      }
+      return room.replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function updateUrlRoomParam(room) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', room);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {
+        window.location.hash = `room=${room}`;
+      }
+    }
+
+    let currentRoomId = getOrCreateRoomId();
+
+    function cloneDefaultCustomization() {
+      return JSON.parse(JSON.stringify(DEFAULT_CUSTOMIZATION));
+    }
+
+    let roomState = {
+      title: DEFAULT_CUSTOMIZATION.title,
+      customization: cloneDefaultCustomization(),
+      participants: [],
+      updatedAt: Date.now()
+    };
+
+    let draftCustomization = cloneDefaultCustomization();
+    let selectedSpinnerId = "";
+    let isSpinning = false;
+    let uploadedPhotoDataUrl = "";
+    let isMuted = false;
+    let organizerUnlockMode = false;
+
+    // -------------------------------------------------------------------------
+    // 1B. STRICT ONE-SPIN-PER-PERSON DEVICE LOCK HELPERS
+    // -------------------------------------------------------------------------
+    function getDeviceLockKey(roomId = currentRoomId) {
+      return `monito_spun_${roomId}`;
+    }
+
+    function getDeviceLockRecord() {
+      try {
+        const raw = localStorage.getItem(getDeviceLockKey());
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.spinnerId) return null;
+
+        // Verify with shared room state: if organizer unlocked/reset this person, clear local lock!
+        const spinner = roomState.participants.find(p => p.id === parsed.spinnerId);
+        if (spinner && spinner.hasSpun === false) {
+          localStorage.removeItem(getDeviceLockKey());
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setDeviceLockRecord(spinnerId, drawnPersonId) {
+      try {
+        localStorage.setItem(getDeviceLockKey(), JSON.stringify({
+          spinnerId,
+          drawnPersonId,
+          spunAt: Date.now()
+        }));
+      } catch (e) { /* ignore storage quota errors */ }
+    }
+
+    function clearDeviceLockRecord() {
+      try {
+        localStorage.removeItem(getDeviceLockKey());
+      } catch (e) { /* ignore */ }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. APPLY THEME & TEXT CUSTOMIZATION TO DOM
+    // -------------------------------------------------------------------------
+    function applyCustomization(custInput) {
+      const c = {
+        ...cloneDefaultCustomization(),
+        ...(custInput || {}),
+        colors: {
+          ...DEFAULT_CUSTOMIZATION.colors,
+          ...((custInput && custInput.colors) || {})
+        }
+      };
+
+      const root = document.documentElement;
+      root.style.setProperty("--bg-primary", c.colors.bgPrimary);
+      root.style.setProperty("--bg-secondary", c.colors.bgSecondary);
+      root.style.setProperty("--machine-casing", c.colors.machineCasing);
+      root.style.setProperty("--accent-primary", c.colors.accentPrimary);
+      root.style.setProperty("--accent-secondary", c.colors.accentSecondary);
+      root.style.setProperty("--card-surface", c.colors.cardSurface);
+      root.style.setProperty("--text-main", c.colors.textMain);
+
+      const fonts = FONT_MAP[c.fontStyle] || FONT_MAP.festive;
+      root.style.setProperty("--font-display", fonts.display);
+      root.style.setProperty("--font-body", fonts.body);
+
+      const rad = RADIUS_MAP[c.radius] || RADIUS_MAP.rounded;
+      root.style.setProperty("--radius-base", rad.base);
+      root.style.setProperty("--radius-sm", rad.sm);
+
+      if (c.bgImageUrl && c.bgImageUrl.trim()) {
+        root.style.setProperty("--bg-image", `linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.62)), url("${c.bgImageUrl.trim()}")`);
+      } else {
+        root.style.setProperty("--bg-image", "none");
+      }
+
+      // Slot Cabinet Finish
+      const cabinet = document.getElementById("slot-cabinet-el");
+      cabinet.classList.remove("finish-glossy", "finish-matte", "finish-glass", "finish-wood");
+      cabinet.classList.add(`finish-${c.finish || "glossy"}`);
+
+      // Header Logo / Emblem
+      const emojiEl = document.getElementById("header-emblem-emoji");
+      const imgEl = document.getElementById("header-emblem-img");
+      if (c.logoDataUrl) {
+        imgEl.src = c.logoDataUrl;
+        imgEl.classList.remove("hidden");
+        emojiEl.classList.add("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+        emojiEl.classList.remove("hidden");
+        emojiEl.textContent = c.emblemEmoji || "🎄";
+      }
+
+      // Dynamic Texts & Labels
+      document.getElementById("event-title-display").textContent = c.title;
+      document.getElementById("header-badge-display").textContent = c.badge;
+      document.getElementById("event-subtitle-display").textContent = c.subtitle;
+      document.getElementById("marquee-text-display").textContent = c.marquee;
+      document.getElementById("step1-label-display").textContent = c.step1Label;
+      document.getElementById("modal-reveal-headline").textContent = c.revealHeadline;
+      document.getElementById("copy-next-btn-label").textContent = c.copyBtnText;
+      document.getElementById("modal-copy-btn-label").textContent = c.copyBtnText;
+
+      const rulesNoteEl = document.getElementById("rules-note-display");
+      const modalRulesEl = document.getElementById("modal-rules-note");
+      if (c.rulesNote && c.rulesNote.trim()) {
+        rulesNoteEl.textContent = c.rulesNote;
+        rulesNoteEl.classList.remove("hidden");
+        modalRulesEl.textContent = c.rulesNote;
+        modalRulesEl.classList.remove("hidden");
+      } else {
+        rulesNoteEl.classList.add("hidden");
+        modalRulesEl.classList.add("hidden");
+      }
+
+      // Update Avatar Frame classes on static elements
+      ["banner-winner-photo", "modal-winner-photo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove("avatar-circle", "avatar-rounded", "avatar-hexagon");
+          el.classList.add(`avatar-${c.avatarShape || "rounded"}`);
+        }
+      });
+
+      renderAtmosphere(c.atmosphere || "snow");
+    }
+
+    let currentAtmosphereMode = "";
+    function renderAtmosphere(mode) {
+      if (mode === currentAtmosphereMode) return;
+      currentAtmosphereMode = mode;
+      const container = document.getElementById("atmosphere-container");
+      container.innerHTML = "";
+
+      if (mode === "snow") {
+        const flakes = ["❄", "❅", "❆", "•"];
+        for (let i = 0; i < 26; i++) {
+          const el = document.createElement("div");
+          el.className = "snowflake";
+          el.textContent = flakes[i % flakes.length];
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.fontSize = `${10 + Math.random() * 14}px`;
+          el.style.animationDuration = `${8 + Math.random() * 12}s`;
+          el.style.animationDelay = `${-Math.random() * 15}s`;
+          container.appendChild(el);
+        }
+      } else if (mode === "bokeh") {
+        for (let i = 0; i < 18; i++) {
+          const orb = document.createElement("div");
+          orb.className = "bokeh-orb";
+          const size = 18 + Math.random() * 48;
+          orb.style.width = `${size}px`;
+          orb.style.height = `${size}px`;
+          orb.style.left = `${Math.random() * 100}vw`;
+          orb.style.top = `${Math.random() * 100}vh`;
+          orb.style.background = i % 2 === 0 ? "var(--accent-primary)" : "var(--accent-secondary)";
+          orb.style.animationDuration = `${3 + Math.random() * 4}s`;
+          orb.style.animationDelay = `${-Math.random() * 4}s`;
+          container.appendChild(orb);
+        }
+      } else if (mode === "polka") {
+        const overlay = document.createElement("div");
+        overlay.className = "polka-overlay";
+        container.appendChild(overlay);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. FIREBASE FIRESTORE PERSISTENCE + LOCAL FALLBACK + URL STATE HYDRATION
+    // -------------------------------------------------------------------------
+    function getDefaultDemoParticipants() {
+      return [
+        { id: "p1", name: "Mateo Reyes", wish: "Pour-over coffee kit", photo: generateFestiveAvatar("Mateo Reyes"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null },
+        { id: "p2", name: "Camille Santos", wish: "Cozy fleece blanket", photo: generateFestiveAvatar("Camille Santos"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null },
+        { id: "p3", name: "Liam Mendoza", wish: "Desk wireless charger", photo: generateFestiveAvatar("Liam Mendoza"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null },
+        { id: "p4", name: "Sofia Cruz", wish: "Scented pine candle", photo: generateFestiveAvatar("Sofia Cruz"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null },
+        { id: "p5", name: "Noah Garcia", wish: "Insulated tumbler", photo: generateFestiveAvatar("Noah Garcia"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null },
+        { id: "p6", name: "Chloe Villanueva", wish: "Artisanal chocolates", photo: generateFestiveAvatar("Chloe Villanueva"), picked: false, hasSpun: false, drawnAt: null, drawnPersonId: null }
+      ];
+    }
+
+    function normalizeParticipants(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(p => ({
+        ...p,
+        picked: Boolean(p.picked),
+        hasSpun: Boolean(p.hasSpun),
+        drawnAt: p.drawnAt || null,
+        drawnPersonId: p.drawnPersonId || null
+      }));
+    }
+
+    function tryHydrateStateFromUrlHash() {
+      try {
+        const hash = window.location.hash || "";
+        const match = hash.match(/state=([A-Za-z0-9+/=%_-]+)/);
+        if (!match) return null;
+        const decodedJson = decodeURIComponent(escape(atob(decodeURIComponent(match[1]))));
+        const parsed = JSON.parse(decodedJson);
+        if (parsed && Array.isArray(parsed.participants)) {
+          return {
+            title: parsed.title || DEFAULT_CUSTOMIZATION.title,
+            customization: {
+              ...cloneDefaultCustomization(),
+              ...(parsed.customization || {}),
+              colors: {
+                ...DEFAULT_CUSTOMIZATION.colors,
+                ...((parsed.customization && parsed.customization.colors) || {})
+              }
+            },
+            participants: normalizeParticipants(parsed.participants),
+            updatedAt: parsed.updatedAt || Date.now()
+          };
+        }
+      } catch (e) {
+        console.warn("Could not parse offline state link:", e);
+      }
+      return null;
+    }
+
+    async function saveRoomState(newState) {
+      roomState = {
+        ...newState,
+        participants: normalizeParticipants(newState.participants),
+        updatedAt: Date.now()
+      };
+      renderAll();
+
+      if (useLocalFallback || !db || !currentUser) {
+        try {
+          localStorage.setItem(`xmas_room_${currentRoomId}`, JSON.stringify(roomState));
+        } catch (e) { /* storage full */ }
+        return;
+      }
+
+      try {
+        const roomRef = doc(db, "artifacts", appId, "public", "data", "rooms", currentRoomId);
+        await setDoc(roomRef, roomState);
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        showToast("⚠️ Offline mode: saved locally", "⚠️");
+      }
+    }
+
+    function subscribeToRoom(roomId) {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      document.getElementById("room-id-pill").textContent = `Room: ${roomId}`;
+      document.getElementById("room-code-display").value = roomId;
+
+      const urlHydrated = tryHydrateStateFromUrlHash();
+
+      if (useLocalFallback || !db || !currentUser) {
+        if (urlHydrated) {
+          roomState = urlHydrated;
+          localStorage.setItem(`xmas_room_${roomId}`, JSON.stringify(roomState));
+        } else {
+          const cached = localStorage.getItem(`xmas_room_${roomId}`);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            roomState = {
+              title: parsed.title || DEFAULT_CUSTOMIZATION.title,
+              customization: { ...cloneDefaultCustomization(), ...(parsed.customization || {}) },
+              participants: normalizeParticipants(parsed.participants),
+              updatedAt: parsed.updatedAt || Date.now()
+            };
+          } else {
+            roomState = {
+              title: DEFAULT_CUSTOMIZATION.title,
+              customization: cloneDefaultCustomization(),
+              participants: getDefaultDemoParticipants(),
+              updatedAt: Date.now()
+            };
+            localStorage.setItem(`xmas_room_${roomId}`, JSON.stringify(roomState));
+          }
+        }
+        renderAll();
+        return;
+      }
+
+      const roomRef = doc(db, "artifacts", appId, "public", "data", "rooms", roomId);
+      unsubscribeRoom = onSnapshot(
+        roomRef,
+        async (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            const mergedCustomization = {
+              ...cloneDefaultCustomization(),
+              ...(data.customization || {}),
+              colors: {
+                ...DEFAULT_CUSTOMIZATION.colors,
+                ...((data.customization && data.customization.colors) || {})
+              }
+            };
+            if (data.title && (!data.customization || !data.customization.title)) {
+              mergedCustomization.title = data.title;
+            }
+            roomState = {
+              title: mergedCustomization.title,
+              customization: mergedCustomization,
+              participants: normalizeParticipants(data.participants),
+              updatedAt: data.updatedAt || Date.now()
+            };
+            renderAll();
+          } else {
+            const initial = urlHydrated || {
+              title: DEFAULT_CUSTOMIZATION.title,
+              customization: cloneDefaultCustomization(),
+              participants: getDefaultDemoParticipants(),
+              updatedAt: Date.now()
+            };
+            await saveRoomState(initial);
+          }
+        },
+        (error) => {
+          console.error("Snapshot listener error:", error);
+          useLocalFallback = true;
+          updateSyncBadge(false);
+          subscribeToRoom(roomId);
+        }
+      );
+    }
+
+    function updateSyncBadge(isLive) {
+      const badge = document.getElementById("sync-badge");
+      if (isLive) {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Cloud Sync`;
+        badge.className = "inline-flex items-center gap-1 text-emerald-300";
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local / Offline Mode`;
+        badge.className = "inline-flex items-center gap-1 text-amber-300";
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        let firebaseConfig = CUSTOM_FIREBASE_CONFIG;
+        if (!firebaseConfig && typeof __firebase_config !== "undefined" && __firebase_config) {
+          firebaseConfig = JSON.parse(__firebase_config);
+        }
+        if (!firebaseConfig) {
+          throw new Error("Missing Firebase config");
+        }
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (!CUSTOM_FIREBASE_CONFIG && typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        updateSyncBadge(true);
+      } catch (err) {
+        console.warn("Falling back to local/URL state storage:", err.message);
+        useLocalFallback = true;
+        updateSyncBadge(false);
+      }
+      subscribeToRoom(currentRoomId);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SLOT MACHINE REEL RENDERING & SPIN PHYSICS
+    // -------------------------------------------------------------------------
+    const ITEM_HEIGHT = 152;
+
+    function getEligibleCandidates() {
+      const deviceLock = getDeviceLockRecord();
+      if (deviceLock) return [];
+
+      const activeSpinner = roomState.participants.find(p => p.id === selectedSpinnerId);
+      if (activeSpinner && activeSpinner.hasSpun) return [];
+
+      return roomState.participants.filter(
+        p => !p.picked && p.id !== selectedSpinnerId
+      );
+    }
+
+    function renderSlotReelIdle() {
+      const strip = document.getElementById("reel-strip");
+      const viewport = document.getElementById("reel-viewport");
+      const deviceLock = getDeviceLockRecord();
+      const candidates = getEligibleCandidates();
+
+      strip.style.transition = "none";
+
+      if (deviceLock) {
+        const lockedUser = roomState.participants.find(p => p.id === deviceLock.spinnerId);
+        strip.style.transform = "translateY(0px)";
+        strip.innerHTML = `
+          <div class="h-[340px] flex flex-col items-center justify-center text-center p-6 text-slate-800">
+            <span class="text-5xl mb-3">🔒</span>
+            <p class="font-extrabold text-lg text-red-900">Your Spin is Complete!</p>
+            <p class="text-xs text-slate-600 mt-1 max-w-xs">
+              ${lockedUser ? `<strong>${escapeHtml(lockedUser.name)}</strong> has already drawn.` : "You have already drawn your match."} Copy the link above to pass the turn to the next person!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      if (candidates.length === 0) {
+        strip.style.transform = "translateY(0px)";
+        strip.innerHTML = `
+          <div class="h-[340px] flex flex-col items-center justify-center text-center p-6 text-slate-800">
+            <span class="text-5xl mb-3">🎅</span>
+            <p class="font-extrabold text-lg text-red-900">No Eligible Names Left</p>
+            <p class="text-xs text-slate-600 mt-1 max-w-xs">
+              ${roomState.participants.length === 0
+                ? "Open 'Roster' to add your group!"
+                : "Everyone has either been drawn or only your own name remains."}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const displayList = [];
+      const minCards = Math.max(7, candidates.length * 2);
+      for (let i = 0; i < minCards; i++) {
+        displayList.push(candidates[i % candidates.length]);
+      }
+
+      strip.innerHTML = displayList.map(person => buildReelCardHTML(person)).join("");
+
+      const viewportHeight = viewport.clientHeight || 350;
+      const centerOffset = (viewportHeight / 2) - (ITEM_HEIGHT / 2) - ITEM_HEIGHT;
+      strip.style.transform = `translateY(${centerOffset}px)`;
+    }
+
+    function buildReelCardHTML(person) {
+      const fallbackAvatar = generateFestiveAvatar(person.name);
+      const avatarClass = `avatar-${roomState.customization?.avatarShape || "rounded"}`;
+      return `
+        <div class="h-[152px] px-4 py-2.5 flex items-center gap-4 border-b border-slate-200/80 bg-white/95">
+          <img
+            src="${person.photo || fallbackAvatar}"
+            onerror="this.onerror=null;this.src='${fallbackAvatar}'"
+            alt="${escapeHtml(person.name)}"
+            class="w-24 h-24 ${avatarClass} object-cover border-2 shadow-md shrink-0 bg-slate-900"
+            style="border-color: var(--accent-primary);"
+          />
+          <div class="min-w-0 flex-1 text-left">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 bg-slate-100" style="color: var(--machine-casing);">
+              Candidate
+            </span>
+            <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">
+              ${escapeHtml(person.name)}
+            </h4>
+            <p class="text-xs text-slate-500 truncate mt-0.5">
+              ${person.wish ? `🎁 ${escapeHtml(person.wish)}` : "🎄 Ready for the draw!"}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function spinSlotMachine() {
+      if (isSpinning) return;
+
+      const deviceLock = getDeviceLockRecord();
+      if (deviceLock) {
+        showToast("You already used your 1 spin for this gift exchange!", "🔒");
+        return;
+      }
+
+      if (!selectedSpinnerId) {
+        showToast("Please select your own name in Step 1 first!", "🎅");
+        document.getElementById("spinner-select").focus();
+        return;
+      }
+
+      const spinner = roomState.participants.find(p => p.id === selectedSpinnerId);
+      if (!spinner) {
+        showToast("Please select a valid name in Step 1.", "🎅");
+        return;
+      }
+
+      if (spinner.hasSpun) {
+        showToast(`${spinner.name} has already spun and is locked!`, "🔒");
+        renderAll();
+        return;
+      }
+
+      const candidates = getEligibleCandidates();
+      if (candidates.length === 0) {
+        showToast("No eligible participants left to draw!", "🎄");
+        return;
+      }
+
+      isSpinning = true;
+      updateSpinButtonState();
+
+      const leverArm = document.getElementById("lever-arm");
+      if (leverArm) {
+        leverArm.classList.add("lever-pulled");
+        setTimeout(() => leverArm.classList.remove("lever-pulled"), 450);
+      }
+
+      const randomArray = new Uint32Array(1);
+      window.crypto.getRandomValues(randomArray);
+      const winnerIndex = randomArray[0] % candidates.length;
+      const winner = candidates[winnerIndex];
+
+      const strip = document.getElementById("reel-strip");
+      const viewport = document.getElementById("reel-viewport");
+      const viewportHeight = viewport.clientHeight || 350;
+
+      const totalItems = 36;
+      const targetIndex = totalItems - 3;
+      const reelItems = [];
+
+      for (let i = 0; i < totalItems; i++) {
+        if (i === targetIndex) {
+          reelItems.push(winner);
+        } else {
+          let pick = candidates[Math.floor(Math.random() * candidates.length)];
+          if (candidates.length > 1 && i > 0 && pick.id === reelItems[i - 1].id) {
+            pick = candidates[(candidates.indexOf(pick) + 1) % candidates.length];
+          }
+          reelItems.push(pick);
+        }
+      }
+
+      strip.style.transition = "none";
+      strip.innerHTML = reelItems.map(p => buildReelCardHTML(p)).join("");
+
+      const startY = (viewportHeight / 2) - (ITEM_HEIGHT / 2) - ITEM_HEIGHT;
+      const targetY = (viewportHeight / 2) - (ITEM_HEIGHT / 2) - (targetIndex * ITEM_HEIGHT);
+
+      strip.style.transform = `translateY(${startY}px)`;
+
+      const duration = 4200;
+      const startTime = performance.now();
+      let lastTickIndex = 1;
+
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function animateFrame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuint(progress);
+        const currentY = startY + (targetY - startY) * eased;
+
+        strip.style.transform = `translateY(${currentY}px)`;
+
+        const currentCenterIndex = Math.round(((viewportHeight / 2) - (ITEM_HEIGHT / 2) - currentY) / ITEM_HEIGHT);
+        if (currentCenterIndex !== lastTickIndex) {
+          lastTickIndex = currentCenterIndex;
+          const pitch = 440 + (1 - progress) * 260;
+          playSlotTick(pitch);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          finishSpin(winner);
+        }
+      }
+
+      requestAnimationFrame(animateFrame);
+    }
+
+    async function finishSpin(winner) {
+      playHolidayFanfare();
+      launchConfetti(roomState.customization?.confettiStyle || "classic");
+
+      const spinnerId = selectedSpinnerId;
+      const now = Date.now();
+
+      const updatedParticipants = roomState.participants.map(p => {
+        let updated = { ...p };
+        if (p.id === winner.id) {
+          updated.picked = true;
+          updated.pickedAt = now;
+        }
+        if (spinnerId && p.id === spinnerId) {
+          updated.hasSpun = true;
+          updated.drawnAt = now;
+          updated.drawnPersonId = winner.id;
+        }
+        return updated;
+      });
+
+      if (spinnerId) {
+        setDeviceLockRecord(spinnerId, winner.id);
+      }
+
+      await saveRoomState({
+        ...roomState,
+        participants: updatedParticipants
+      });
+
+      isSpinning = false;
+      updateSpinButtonState();
+      showWinnerReveal(winner);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. UI RENDERING & MODALS
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      applyCustomization(roomState.customization);
+
+      const total = roomState.participants.length;
+      const remaining = roomState.participants.filter(p => !p.picked);
+      const picked = roomState.participants.filter(p => p.picked);
+
+      document.getElementById("total-count-badge").textContent = total;
+      document.getElementById("modal-roster-count").textContent = total;
+      document.getElementById("remaining-count").textContent = remaining.length;
+      document.getElementById("picked-count").textContent = picked.length;
+
+      const pct = total > 0 ? Math.round((picked.length / total) * 100) : 0;
+      document.getElementById("pool-progress-bar").style.width = `${pct}%`;
+
+      const deviceLock = getDeviceLockRecord();
+      const spinnerSelect = document.getElementById("spinner-select");
+      const lockedPanel = document.getElementById("device-locked-panel");
+      const helperText = document.getElementById("step1-helper-text");
+
+      if (deviceLock) {
+        selectedSpinnerId = deviceLock.spinnerId;
+        const lockedSpinner = roomState.participants.find(p => p.id === deviceLock.spinnerId);
+        spinnerSelect.classList.add("hidden");
+        helperText.classList.add("hidden");
+        lockedPanel.classList.remove("hidden");
+        document.getElementById("locked-spinner-name").textContent = lockedSpinner ? `Spinner: ${lockedSpinner.name}` : "";
+      } else {
+        spinnerSelect.classList.remove("hidden");
+        helperText.classList.remove("hidden");
+        lockedPanel.classList.add("hidden");
+        document.getElementById("peek-confirm-box").classList.add("hidden");
+        document.getElementById("private-peek-result").classList.add("hidden");
+
+        if (selectedSpinnerId) {
+          const chosen = roomState.participants.find(p => p.id === selectedSpinnerId);
+          if (!chosen || chosen.hasSpun) {
+            selectedSpinnerId = "";
+          }
+        }
+
+        const previousSelection = selectedSpinnerId;
+        spinnerSelect.innerHTML = `<option value="">— Select your name before spinning —</option>` +
+          roomState.participants.map(p => {
+            if (p.hasSpun) {
+              return `<option value="${p.id}" disabled>🔒 ${escapeHtml(p.name)} — ✓ Already Spun — Locked</option>`;
+            }
+            const statusTag = p.picked ? " (Already drawn by someone — your turn still open)" : "";
+            return `<option value="${p.id}" ${p.id === previousSelection ? "selected" : ""}>${escapeHtml(p.name)}${statusTag}</option>`;
+          }).join("");
+      }
+
+      const eligible = getEligibleCandidates();
+      document.getElementById("eligible-count").textContent = eligible.length;
+
+      const avatarClass = `avatar-${roomState.customization?.avatarShape || "rounded"}`;
+
+      const remainingListEl = document.getElementById("remaining-list");
+      if (remaining.length === 0) {
+        remainingListEl.innerHTML = `<p class="text-xs opacity-75 col-span-2 italic py-2">All names have been drawn! 🎉</p>`;
+      } else {
+        remainingListEl.innerHTML = remaining.map(p => {
+          const fallback = generateFestiveAvatar(p.name);
+          const isMe = p.id === selectedSpinnerId;
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-black/25 border ${isMe ? 'border-amber-400' : 'border-white/15'}">
+              <img src="${p.photo || fallback}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(p.name)}" class="w-9 h-9 ${avatarClass} object-cover border shrink-0" style="border-color: var(--accent-primary);" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1">
+                  <p class="text-xs font-bold truncate">${escapeHtml(p.name)}</p>
+                  ${p.hasSpun ? `<span title="Already took their spin" class="text-[10px] shrink-0">🔒</span>` : ""}
+                </div>
+                <p class="text-[10px] opacity-75 truncate">${isMe ? "👈 You (excluded from own spin)" : (p.wish ? escapeHtml(p.wish) : "In the pool")}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const pickedListEl = document.getElementById("picked-list");
+      if (picked.length === 0) {
+        pickedListEl.innerHTML = `<p class="text-xs opacity-70 italic">No one has been drawn yet. Be the first to spin!</p>`;
+      } else {
+        pickedListEl.innerHTML = picked.map(p => {
+          const fallback = generateFestiveAvatar(p.name);
+          return `
+            <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-black/35 border border-white/15 opacity-80">
+              <img src="${p.photo || fallback}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(p.name)}" class="w-6 h-6 rounded-full object-cover grayscale" />
+              <span class="text-xs font-medium line-through">${escapeHtml(p.name)}</span>
+              <span class="text-[10px] text-emerald-400">✓</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderModalRoster();
+
+      if (!isSpinning) {
+        renderSlotReelIdle();
+      }
+
+      updateSpinButtonState();
+    }
+
+    function renderModalRoster() {
+      const list = document.getElementById("modal-roster-list");
+      const orgToggleBtn = document.getElementById("organizer-mode-toggle");
+      if (orgToggleBtn) {
+        orgToggleBtn.textContent = organizerUnlockMode
+          ? "🔓 Organizer Unlock Controls: ON"
+          : "🔒 Organizer Unlock Controls: OFF";
+        orgToggleBtn.className = organizerUnlockMode
+          ? "text-xs px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold transition shadow"
+          : "text-xs px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-semibold transition";
+      }
+
+      if (roomState.participants.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No participants yet. Add names above or load the demo group!</p>`;
+        return;
+      }
+
+      list.innerHTML = roomState.participants.map(p => {
+        const fallback = generateFestiveAvatar(p.name);
+        return `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-black/40 border border-white/15">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${p.photo || fallback}" onerror="this.onerror=null;this.src='${fallback}'" alt="${escapeHtml(p.name)}" class="w-11 h-11 rounded-xl object-cover border border-amber-400/40 shrink-0" />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</p>
+                  ${p.picked
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Picked</span>`
+                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">In Pool</span>`
+                  }
+                  ${p.hasSpun
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">🔒 Spun</span>`
+                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Spin Ready</span>`
+                  }
+                </div>
+                <p class="text-xs text-slate-400 truncate">${p.wish ? `Wishlist: ${escapeHtml(p.wish)}` : "No wishlist hint"}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+              ${organizerUnlockMode && p.hasSpun ? `
+                <button type="button" data-unlock-spin-id="${p.id}" title="Unlock this person's spin" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold">
+                  🔓 Unlock Spin
+                </button>
+              ` : ""}
+              ${p.picked ? `
+                <button type="button" data-restore-id="${p.id}" title="Return to pool" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-semibold">
+                  Restore
+                </button>
+              ` : ""}
+              <button type="button" data-delete-id="${p.id}" title="Remove participant" class="px-2.5 py-1.5 rounded-lg bg-red-950 hover:bg-red-800 text-red-200 text-xs font-bold">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-unlock-spin-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-unlock-spin-id");
+          const targetPerson = roomState.participants.find(p => p.id === id);
+          if (!targetPerson) return;
+
+          // If they already drew someone, also restore that recipient back into the pool if desired/safe
+          const previousRecipientId = targetPerson.drawnPersonId;
+          const updated = roomState.participants.map(p => {
+            if (p.id === id) {
+              return { ...p, hasSpun: false, drawnAt: null, drawnPersonId: null };
+            }
+            if (previousRecipientId && p.id === previousRecipientId) {
+              return { ...p, picked: false, pickedAt: null };
+            }
+            return p;
+          });
+
+          const localLock = getDeviceLockRecord();
+          if (localLock && localLock.spinnerId === id) {
+            clearDeviceLockRecord();
+            document.getElementById("session-pick-banner").classList.add("hidden");
+          }
+
+          await saveRoomState({ ...roomState, participants: updated });
+          showToast(`Unlocked ${targetPerson.name}'s spin!`, "🔓");
+        });
+      });
+
+      list.querySelectorAll("[data-delete-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-delete-id");
+          const updated = roomState.participants.filter(p => p.id !== id);
+          await saveRoomState({ ...roomState, participants: updated });
+          showToast("Participant removed", "🗑️");
+        });
+      });
+
+      list.querySelectorAll("[data-restore-id]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-restore-id");
+          const updated = roomState.participants.map(p => p.id === id ? { ...p, picked: false } : p);
+          await saveRoomState({ ...roomState, participants: updated });
+          showToast("Returned participant to pool", "♻️");
+        });
+      });
+    }
+
+    function updateSpinButtonState() {
+      const btn = document.getElementById("spin-btn");
+      const btnText = document.getElementById("spin-btn-text");
+      const deviceLock = getDeviceLockRecord();
+      const eligible = getEligibleCandidates();
+      const customSpinLabel = roomState.customization?.spinBtnText || DEFAULT_CUSTOMIZATION.spinBtnText;
+
+      if (isSpinning) {
+        btn.disabled = true;
+        btnText.textContent = "Spinning...";
+      } else if (deviceLock) {
+        btn.disabled = true;
+        btnText.textContent = "🔒 Spin Locked (1/1 Used)";
+      } else if (!selectedSpinnerId) {
+        btn.disabled = true;
+        btnText.textContent = "Select Your Name in Step 1";
+      } else if (eligible.length === 0) {
+        btn.disabled = true;
+        btnText.textContent = "All Eligible Names Drawn";
+      } else {
+        btn.disabled = false;
+        btnText.textContent = customSpinLabel;
+      }
+    }
+
+    function showWinnerReveal(winner) {
+      const fallback = generateFestiveAvatar(winner.name);
+      const photoUrl = winner.photo || fallback;
+      const spinner = roomState.participants.find(p => p.id === selectedSpinnerId);
+      const c = roomState.customization || DEFAULT_CUSTOMIZATION;
+
+      document.getElementById("modal-reveal-headline").textContent = c.revealHeadline || "You got...";
+      document.getElementById("modal-spinner-subtitle").textContent = spinner
+        ? `${spinner.name}, you will be preparing a gift for:`
+        : "You will be preparing a gift for:";
+      document.getElementById("modal-winner-photo").src = photoUrl;
+      document.getElementById("modal-winner-name").textContent = winner.name;
+      document.getElementById("modal-winner-wish").textContent = winner.wish
+        ? `🎁 Wishlist hint: "${winner.wish}"`
+        : "🎄 Surprise them with something thoughtful!";
+      document.getElementById("modal-removed-name").textContent = winner.name;
+
+      const modal = document.getElementById("winner-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      document.getElementById("banner-headline-text").textContent = c.revealHeadline || "You are gifting:";
+      document.getElementById("banner-winner-photo").src = photoUrl;
+      document.getElementById("banner-winner-name").textContent = winner.name;
+      document.getElementById("banner-winner-wish").textContent = winner.wish ? `🎁 ${winner.wish}` : "";
+      document.getElementById("session-pick-banner").classList.remove("hidden");
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. CUSTOMIZATION STUDIO LOGIC (LIVE PREVIEW & SYNC)
+    // -------------------------------------------------------------------------
+    function renderPresetGrid() {
+      const grid = document.getElementById("preset-grid");
+      grid.innerHTML = THEME_PRESETS.map(preset => `
+        <button type="button" data-preset-id="${preset.id}" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-white/15 hover:border-amber-400 transition flex flex-col justify-between gap-3 group">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-lg">${preset.patch.emblemEmoji}</span>
+              <div class="flex items-center gap-1.5">
+                ${preset.previewColors.map(hex => `<span class="w-4 h-4 rounded-full border border-white/30" style="background:${hex}"></span>`).join("")}
+              </div>
+            </div>
+            <h4 class="font-bold text-sm text-white group-hover:text-amber-300 transition">${preset.name}</h4>
+            <p class="text-xs text-slate-400 mt-0.5">${preset.desc}</p>
+          </div>
+          <span class="text-[11px] font-bold text-amber-400">Apply Theme →</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("[data-preset-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-preset-id");
+          const found = THEME_PRESETS.find(p => p.id === id);
+          if (!found) return;
+          draftCustomization = {
+            ...draftCustomization,
+            ...found.patch,
+            colors: { ...draftCustomization.colors, ...found.patch.colors }
+          };
+          populateCustomizeForm(draftCustomization);
+          applyCustomization(draftCustomization);
+          showToast(`Previewing "${found.name}"`, found.patch.emblemEmoji);
+        });
+      });
+    }
+
+    function populateCustomizeForm(c) {
+      document.getElementById("cust-title").value = c.title || "";
+      document.getElementById("cust-badge").value = c.badge || "";
+      document.getElementById("cust-subtitle").value = c.subtitle || "";
+      document.getElementById("cust-marquee").value = c.marquee || "";
+      document.getElementById("cust-step1").value = c.step1Label || "";
+      document.getElementById("cust-spin-btn").value = c.spinBtnText || "";
+      document.getElementById("cust-reveal-headline").value = c.revealHeadline || "";
+      document.getElementById("cust-copy-btn").value = c.copyBtnText || "";
+      document.getElementById("cust-rules-note").value = c.rulesNote || "";
+
+      document.getElementById("cust-color-bg").value = c.colors.bgPrimary;
+      document.getElementById("cust-color-bg2").value = c.colors.bgSecondary;
+      document.getElementById("cust-color-casing").value = c.colors.machineCasing;
+      document.getElementById("cust-color-accent").value = c.colors.accentPrimary;
+      document.getElementById("cust-color-accent2").value = c.colors.accentSecondary;
+      document.getElementById("cust-color-card").value = c.colors.cardSurface;
+      document.getElementById("cust-color-text").value = c.colors.textMain;
+
+      document.getElementById("cust-font-style").value = c.fontStyle || "festive";
+      document.getElementById("cust-finish").value = c.finish || "glossy";
+      document.getElementById("cust-radius").value = c.radius || "rounded";
+      document.getElementById("cust-avatar-shape").value = c.avatarShape || "rounded";
+      document.getElementById("cust-atmosphere").value = c.atmosphere || "snow";
+      document.getElementById("cust-confetti").value = c.confettiStyle || "classic";
+      document.getElementById("cust-emblem-emoji").value = c.emblemEmoji || "🎄";
+      document.getElementById("cust-bg-url").value = c.bgImageUrl || "";
+    }
+
+    function bindCustomizeLiveInputs() {
+      const textBindings = [
+        ["cust-title", "title"],
+        ["cust-badge", "badge"],
+        ["cust-subtitle", "subtitle"],
+        ["cust-marquee", "marquee"],
+        ["cust-step1", "step1Label"],
+        ["cust-spin-btn", "spinBtnText"],
+        ["cust-reveal-headline", "revealHeadline"],
+        ["cust-copy-btn", "copyBtnText"],
+        ["cust-rules-note", "rulesNote"],
+        ["cust-emblem-emoji", "emblemEmoji"],
+        ["cust-bg-url", "bgImageUrl"]
+      ];
+
+      textBindings.forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener("input", (e) => {
+          draftCustomization[key] = e.target.value;
+          applyCustomization(draftCustomization);
+          if (key === "spinBtnText") {
+            document.getElementById("spin-btn-text").textContent = e.target.value || DEFAULT_CUSTOMIZATION.spinBtnText;
+          }
+        });
+      });
+
+      const colorBindings = [
+        ["cust-color-bg", "bgPrimary"],
+        ["cust-color-bg2", "bgSecondary"],
+        ["cust-color-casing", "machineCasing"],
+        ["cust-color-accent", "accentPrimary"],
+        ["cust-color-accent2", "accentSecondary"],
+        ["cust-color-card", "cardSurface"],
+        ["cust-color-text", "textMain"]
+      ];
+
+      colorBindings.forEach(([elId, colorKey]) => {
+        document.getElementById(elId).addEventListener("input", (e) => {
+          draftCustomization.colors[colorKey] = e.target.value;
+          applyCustomization(draftCustomization);
+        });
+      });
+
+      const selectBindings = [
+        ["cust-font-style", "fontStyle"],
+        ["cust-finish", "finish"],
+        ["cust-radius", "radius"],
+        ["cust-avatar-shape", "avatarShape"],
+        ["cust-atmosphere", "atmosphere"],
+        ["cust-confetti", "confettiStyle"]
+      ];
+
+      selectBindings.forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener("change", (e) => {
+          draftCustomization[key] = e.target.value;
+          applyCustomization(draftCustomization);
+        });
+      });
+
+      // Custom Logo Upload
+      document.getElementById("cust-logo-file").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          draftCustomization.logoDataUrl = await compressImageFile(file, 160);
+          applyCustomization(draftCustomization);
+          showToast("Custom logo uploaded!", "🖼️");
+        } catch (err) {
+          showToast("Could not load logo file.", "⚠️");
+        }
+      });
+
+      document.getElementById("clear-logo-btn").addEventListener("click", () => {
+        draftCustomization.logoDataUrl = "";
+        document.getElementById("cust-logo-file").value = "";
+        applyCustomization(draftCustomization);
+        showToast("Logo cleared — showing emoji emblem", "✨");
+      });
+
+      // Tabs switching
+      document.querySelectorAll(".custom-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetTab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".custom-tab-btn").forEach(b => {
+            b.classList.remove("border-amber-400", "text-amber-300", "bg-white/5");
+            b.classList.add("border-transparent", "text-slate-400");
+          });
+          btn.classList.add("border-amber-400", "text-amber-300", "bg-white/5");
+          btn.classList.remove("border-transparent", "text-slate-400");
+
+          document.querySelectorAll(".custom-tab-panel").forEach(panel => panel.classList.add("hidden"));
+          document.getElementById(`tab-panel-${targetTab}`).classList.remove("hidden");
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. CLIPBOARD HANDOFF & UTILITIES
+    // -------------------------------------------------------------------------
+    function copyTextToClipboard(text, toastMsg) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast(toastMsg, "📲");
+      } catch (err) {
+        showToast("Copy manually from the box!", "🔗");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function copyShareableLink() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", currentRoomId);
+      url.hash = "";
+      copyTextToClipboard(url.toString(), "Updated room link copied! Paste it for the next person.");
+    }
+
+    function copyOfflineStateLink() {
+      try {
+        // Strip heavy uploaded data-URLs if needed to keep URL compact while preserving names, statuses & theme
+        const compactParticipants = roomState.participants.map(p => ({
+          ...p,
+          photo: (p.photo && p.photo.startsWith("data:image/jpeg")) ? "" : p.photo
+        }));
+        const compactCust = { ...roomState.customization, logoDataUrl: "" };
+        const payload = JSON.stringify({
+          title: roomState.title,
+          customization: compactCust,
+          participants: compactParticipants,
+          updatedAt: Date.now()
+        });
+        const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(payload))));
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", currentRoomId);
+        url.hash = `state=${encoded}`;
+        copyTextToClipboard(url.toString(), "Offline State Link copied! Works even without cloud sync.");
+      } catch (err) {
+        copyShareableLink();
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, icon = "🎄") {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-message").textContent = message;
+      document.getElementById("toast-icon").textContent = icon;
+      banner.classList.remove("hidden");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. CELEBRATORY CONFETTI WITH THEME STYLES
+    // -------------------------------------------------------------------------
+    function launchConfetti(style = "classic") {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palettes = {
+        classic: ["#facc15", "#dc2626", "#16a34a", "#ffffff", "#f59e0b"],
+        gold: ["#fef08a", "#eab308", "#d4af37", "#e2e8f0", "#ffffff"],
+        winter: ["#38bdf8", "#7dd3fc", "#e0f2fe", "#ffffff", "#818cf8"],
+        neon: ["#22d3ee", "#e879f9", "#facc15", "#4ade80", "#f43f5e"]
+      };
+      const colors = palettes[style] || palettes.classic;
+
+      const particles = Array.from({ length: 115 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -6 - Math.random() * 12,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38;
+          p.rotation += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        frame++;
+        if (frame < 135) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. EVENT LISTENERS
+    // -------------------------------------------------------------------------
+    document.getElementById("spinner-select").addEventListener("change", (e) => {
+      const chosenId = e.target.value;
+      const person = roomState.participants.find(p => p.id === chosenId);
+      if (person && person.hasSpun) {
+        showToast(`${person.name} has already spun and is locked!`, "🔒");
+        e.target.value = "";
+        selectedSpinnerId = "";
+        renderAll();
+        return;
+      }
+      selectedSpinnerId = chosenId;
+      renderAll();
+    });
+
+    // Private Match Peek Controls on Device-Locked Panel
+    document.getElementById("peek-match-btn").addEventListener("click", () => {
+      document.getElementById("peek-confirm-box").classList.remove("hidden");
+    });
+    document.getElementById("confirm-peek-no").addEventListener("click", () => {
+      document.getElementById("peek-confirm-box").classList.add("hidden");
+    });
+    document.getElementById("confirm-peek-yes").addEventListener("click", () => {
+      document.getElementById("peek-confirm-box").classList.add("hidden");
+      const lock = getDeviceLockRecord();
+      if (!lock) return;
+      const spinner = roomState.participants.find(p => p.id === lock.spinnerId);
+      const targetId = (spinner && spinner.drawnPersonId) || lock.drawnPersonId;
+      const winner = roomState.participants.find(p => p.id === targetId);
+      if (!winner) {
+        showToast("Could not locate your drawn match.", "⚠️");
+        return;
+      }
+      const fallback = generateFestiveAvatar(winner.name);
+      document.getElementById("peek-winner-photo").src = winner.photo || fallback;
+      document.getElementById("peek-winner-name").textContent = winner.name;
+      document.getElementById("peek-winner-wish").textContent = winner.wish ? `🎁 ${winner.wish}` : "🎄 Keep it a secret!";
+      document.getElementById("private-peek-result").classList.remove("hidden");
+    });
+    document.getElementById("hide-peek-btn").addEventListener("click", () => {
+      document.getElementById("private-peek-result").classList.add("hidden");
+    });
+
+    document.getElementById("spin-btn").addEventListener("click", spinSlotMachine);
+    document.getElementById("slot-lever-trigger").addEventListener("click", spinSlotMachine);
+
+    document.getElementById("copy-link-header-btn").addEventListener("click", copyShareableLink);
+    document.getElementById("copy-next-btn").addEventListener("click", copyShareableLink);
+    document.getElementById("locked-copy-next-btn").addEventListener("click", copyShareableLink);
+    document.getElementById("modal-copy-link-btn").addEventListener("click", copyShareableLink);
+    document.getElementById("copy-offline-state-btn").addEventListener("click", copyOfflineStateLink);
+    document.getElementById("modal-offline-share-btn").addEventListener("click", copyOfflineStateLink);
+
+    document.getElementById("reset-theme-default-btn").addEventListener("click", () => {
+      draftCustomization = cloneDefaultCustomization();
+      populateCustomizeForm(draftCustomization);
+      applyCustomization(draftCustomization);
+      showToast("Reset preview to Classic Default", "↺");
+    });
+
+    document.getElementById("export-theme-btn").addEventListener("click", () => {
+      const exportObj = { ...draftCustomization, logoDataUrl: "" };
+      copyTextToClipboard(JSON.stringify(exportObj), "Theme JSON copied to clipboard!");
+    });
+
+    document.getElementById("import-theme-toggle-btn").addEventListener("click", () => {
+      document.getElementById("import-json-box").classList.toggle("hidden");
+    });
+
+    document.getElementById("apply-import-json-btn").addEventListener("click", () => {
+      try {
+        const raw = document.getElementById("import-json-textarea").value.trim();
+        const parsed = JSON.parse(raw);
+        draftCustomization = {
+          ...cloneDefaultCustomization(),
+          ...parsed,
+          colors: { ...DEFAULT_CUSTOMIZATION.colors, ...(parsed.colors || {}) }
+        };
+        populateCustomizeForm(draftCustomization);
+        applyCustomization(draftCustomization);
+        document.getElementById("import-json-box").classList.add("hidden");
+        showToast("Imported theme applied to preview!", "📥");
+      } catch (e) {
+        showToast("Invalid Theme JSON format", "⚠️");
+      }
+    });
+
+    // Setup Modal Open/Close
+    const setupModal = document.getElementById("setup-modal");
+    document.getElementById("open-setup-btn").addEventListener("click", () => {
+      setupModal.classList.remove("hidden");
+      setupModal.classList.add("flex");
+    });
+    const closeSetup = () => {
+      setupModal.classList.add("hidden");
+      setupModal.classList.remove("flex");
+    };
+    document.getElementById("close-setup-btn").addEventListener("click", closeSetup);
+    document.getElementById("done-setup-btn").addEventListener("click", closeSetup);
+
+    document.getElementById("new-room-btn").addEventListener("click", () => {
+      currentRoomId = "xmas-" + Math.random().toString(36).substring(2, 8);
+      updateUrlRoomParam(currentRoomId);
+      selectedSpinnerId = "";
+      document.getElementById("session-pick-banner").classList.add("hidden");
+      subscribeToRoom(currentRoomId);
+      showToast(`Created fresh room: ${currentRoomId}`, "🎄");
+    });
+
+    document.getElementById("organizer-mode-toggle").addEventListener("click", () => {
+      organizerUnlockMode = !organizerUnlockMode;
+      renderModalRoster();
+      showToast(
+        organizerUnlockMode ? "Organizer Unlock Controls enabled" : "Organizer Unlock Controls hidden",
+        organizerUnlockMode ? "🔓" : "🔒"
+      );
+    });
+
+    document.getElementById("add-participant-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("participant-name-input");
+      const wishInput = document.getElementById("participant-wish-input");
+      const urlInput = document.getElementById("participant-url-input");
+
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const photo = uploadedPhotoDataUrl || urlInput.value.trim() || generateFestiveAvatar(name);
+
+      const newParticipant = {
+        id: "p_" + Date.now().toString(36) + Math.random().toString(36).substring(2, 5),
+        name,
+        wish: wishInput.value.trim(),
+        photo,
+        picked: false,
+        hasSpun: false,
+        drawnAt: null,
+        drawnPersonId: null
+      };
+
+      await saveRoomState({
+        ...roomState,
+        participants: [...roomState.participants, newParticipant]
+      });
+
+      nameInput.value = "";
+      wishInput.value = "";
+      urlInput.value = "";
+      uploadedPhotoDataUrl = "";
+      document.getElementById("participant-file-input").value = "";
+      document.getElementById("photo-preview-thumb").classList.add("hidden");
+      document.getElementById("photo-status-text").textContent = "No photo selected (monogram avatar generated)";
+
+      showToast(`${name} added to the gift exchange!`, "🎁");
+    });
+
+    document.getElementById("load-sample-btn").addEventListener("click", async () => {
+      await saveRoomState({
+        ...roomState,
+        participants: getDefaultDemoParticipants()
+      });
+      showToast("Loaded sample holiday group!", "🎅");
+    });
+
+    document.getElementById("reset-draw-btn").addEventListener("click", () => {
+      document.getElementById("reset-confirm-box").classList.remove("hidden");
+    });
+    document.getElementById("confirm-reset-no").addEventListener("click", () => {
+      document.getElementById("reset-confirm-box").classList.add("hidden");
+    });
+    document.getElementById("confirm-reset-yes").addEventListener("click", async () => {
+      document.getElementById("reset-confirm-box").classList.add("hidden");
+      document.getElementById("session-pick-banner").classList.add("hidden");
+      clearDeviceLockRecord();
+      selectedSpinnerId = "";
+      const resetParticipants = roomState.participants.map(p => ({
+        ...p,
+        picked: false,
+        pickedAt: null,
+        hasSpun: false,
+        drawnAt: null,
+        drawnPersonId: null
+      }));
+      await saveRoomState({ ...roomState, participants: resetParticipants });
+      showToast("All participants restored & spins unlocked!", "🔄");
+    });
+
+    // Boot App
+    window.addEventListener("load", () => {
+      renderPresetGrid();
+      bindCustomizeLiveInputs();
+      applyCustomization(DEFAULT_CUSTOMIZATION);
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
